@@ -1,4 +1,4 @@
-import json, os
+import json, os, uuid, httpx
 from dotenv import load_dotenv
 from openai import OpenAI
 
@@ -9,6 +9,17 @@ client = OpenAI(api_key=os.environ["GROQ_API_KEY"],
 
 ORDERS = {"1001": {"status": "out for delivery", "phone_last4": "4321"},
           "1002": {"status": "shipped", "phone_last4": "9876"}}
+
+def create_ticket(summary):
+    ticket = {"id": uuid.uuid4().hex[:6], "summary": summary}
+    url = os.getenv("TICKET_WEBHOOK_URL")
+    if not url:
+        return {"error": "Ticket system is not configured."}
+    try:
+        httpx.post(url, json=ticket, timeout=5).raise_for_status()
+    except httpx.HTTPError:
+        return {"error": "Could not reach the ticket system."}
+    return {"ticket_id": ticket["id"]}
 
 def get_order_status(order_id, phone_last4):
     order = ORDERS.get(order_id)
@@ -25,6 +36,15 @@ TOOLS = [{"type": "function", "function": {
                                   "phone_last4": {"type": "string"}},
                    "required": ["order_id", "phone_last4"]}}}]
 
+TOOLS.append({"type": "function", "function": {
+    "name": "create_ticket",
+    "description": "Raise a ticket for a human when the customer has a complaint or you cannot help",
+    "parameters": {"type": "object",
+                   "properties": {"summary": {"type": "string"}},
+                   "required": ["summary"]}}})
+
+FUNCTIONS = {"get_order_status": get_order_status, "create_ticket": create_ticket}
+
 def new_history():
     return [{"role": "system",
              "content": "You are a store support agent. Reply in one or two short sentences. "
@@ -33,6 +53,13 @@ def new_history():
                         "Ask only for details that are missing. Never guess them."}]
 
 def run_turn(text, history):
+    args = json.loads(call.function.arguments)
+    result = get_order_status(**args)
+    try:
+        args = json.loads(call.function.arguments)
+        result = FUNCTIONS[call.function.name](**args)
+    except (ValueError, KeyError, TypeError):
+        args, result = {}, {"error": "Invalid tool call."}
     history.append({"role": "user", "content": text})
     for _ in range(5):                      # limit, so it can't loop forever
         msg = client.chat.completions.create(

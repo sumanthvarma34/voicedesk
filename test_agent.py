@@ -18,3 +18,9 @@ def test_histories_are_separate():
     a, b = new_history(), new_history()
     a.append({"role": "user", "content": "secret"})
     assert len(b) == 1
+
+from agent import create_ticket
+
+def test_ticket_without_webhook(monkeypatch):
+    monkeypatch.delenv("TICKET_WEBHOOK_URL", raising=False)
+    assert "error" in create_ticket("Damaged item")
