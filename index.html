@@ -10,9 +10,11 @@
 <div id="log"></div>
 <script>
 const add = t => { const p = document.createElement("p"); p.textContent = t; log.appendChild(p); };
+const sessionId = crypto.randomUUID();
 form.onsubmit = async e => {
   e.preventDefault();
   const data = new FormData(form);
+  data.append("session_id", sessionId);
   if (!form.audio.files.length) data.delete("audio");
   const r = await fetch("/talk", {method: "POST", body: data});
   if (!r.ok) return add("Error " + r.status + ": check the terminal");

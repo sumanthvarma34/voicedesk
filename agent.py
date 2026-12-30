@@ -25,13 +25,14 @@ TOOLS = [{"type": "function", "function": {
                                   "phone_last4": {"type": "string"}},
                    "required": ["order_id", "phone_last4"]}}}]
 
-history = [{"role": "system",
-            "content": "You are a store support agent. Reply in one or two short sentences. "
-                       "If the caller has already given the order number and last 4 phone digits, "
-                       "call get_order_status immediately without asking them to confirm. "
-                       "Ask only for details that are missing. Never guess them."}]
+def new_history():
+    return [{"role": "system",
+             "content": "You are a store support agent. Reply in one or two short sentences. "
+                        "If the caller has already given the order number and last 4 phone digits, "
+                        "call get_order_status immediately without asking them to confirm. "
+                        "Ask only for details that are missing. Never guess them."}]
 
-def run_turn(text):
+def run_turn(text, history):
     history.append({"role": "user", "content": text})
     for _ in range(5):                      # limit, so it can't loop forever
         msg = client.chat.completions.create(
@@ -51,10 +52,11 @@ def run_turn(text):
 if __name__ == "__main__":
     from stt import transcribe
     from tts import speak
+    history = new_history()
     while (text := input("You (text or audio file): ")) != "quit":
         if text.endswith((".m4a", ".wav", ".mp3")):
             text = transcribe(text)
             print("  [heard]", text)
-        reply = run_turn(text)
+        reply = run_turn(text, history)
         print("Agent:", reply)
         speak(reply, "reply.mp3")

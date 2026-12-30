@@ -11,3 +11,10 @@ def test_wrong_digits_are_refused():
 
 def test_unknown_order_is_refused():
     assert "error" in get_order_status("9999", "4321")
+
+from agent import new_history
+
+def test_histories_are_separate():
+    a, b = new_history(), new_history()
+    a.append({"role": "user", "content": "secret"})
+    assert len(b) == 1

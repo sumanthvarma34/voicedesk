@@ -16,4 +16,4 @@ Try: "Where is order 1001? My phone ends 4321."
 - Tool calls are limited to 5 rounds per turn.
 
 ## Limitations
-Demo data, one shared conversation, no live microphone or streaming.
+Demo data, "conversations are held in memory and lost on restart, no live microphone or streaming.
