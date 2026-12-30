@@ -31,7 +31,10 @@ TOOLS = [{"type": "function", "function": {
 
 history = [{"role": "system",
             "content": "You are a store support agent. Reply in one or two short sentences. "
-           "Ask for the order number and last 4 phone digits. Never guess them."}]
+                       "If the caller has already given the order number and last 4 phone digits, "
+                       "call get_order_status immediately without asking them to confirm. "
+                       "Ask only for details that are missing. Never guess them."}]
+
 def run_turn(text):
     history.append({"role": "user", "content": text})
     for _ in range(5):                      # limit, so it can't loop forever
@@ -49,5 +52,13 @@ def run_turn(text):
                             "content": json.dumps(result)})
     return "Let me connect you to a human."
 
-while (text := input("You: ")) != "quit":
-    print("Agent:", run_turn(text))
+if __name__ == "__main__":
+    from stt import transcribe
+    from tts import speak
+    while (text := input("You (text or audio file): ")) != "quit":
+        if text.endswith((".m4a", ".wav", ".mp3")):
+            text = transcribe(text)
+            print("  [heard]", text)
+        reply = run_turn(text)
+        print("Agent:", reply)
+        speak(reply, "reply.mp3")
