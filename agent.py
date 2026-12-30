@@ -52,14 +52,8 @@ def new_history():
                         "call get_order_status immediately without asking them to confirm. "
                         "Ask only for details that are missing. Never guess them."}]
 
+
 def run_turn(text, history):
-    args = json.loads(call.function.arguments)
-    result = get_order_status(**args)
-    try:
-        args = json.loads(call.function.arguments)
-        result = FUNCTIONS[call.function.name](**args)
-    except (ValueError, KeyError, TypeError):
-        args, result = {}, {"error": "Invalid tool call."}
     history.append({"role": "user", "content": text})
     for _ in range(5):                      # limit, so it can't loop forever
         msg = client.chat.completions.create(
@@ -69,9 +63,12 @@ def run_turn(text, history):
         if not msg.tool_calls:              # normal answer: we're done
             return msg.content
         for call in msg.tool_calls:         # model wants a tool
-            args = json.loads(call.function.arguments)
-            result = get_order_status(**args)
-            print("  [tool]", args, "->", result)
+            try:
+                args = json.loads(call.function.arguments)
+                result = FUNCTIONS[call.function.name](**args)
+            except (ValueError, KeyError, TypeError):
+                args, result = {}, {"error": "Invalid tool call."}
+            print("  [tool]", call.function.name, args, "->", result)
             history.append({"role": "tool", "tool_call_id": call.id,
                             "content": json.dumps(result)})
     return "Let me connect you to a human."

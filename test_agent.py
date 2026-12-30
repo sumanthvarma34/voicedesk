@@ -24,3 +24,13 @@ from agent import create_ticket
 def test_ticket_without_webhook(monkeypatch):
     monkeypatch.delenv("TICKET_WEBHOOK_URL", raising=False)
     assert "error" in create_ticket("Damaged item")
+
+from types import SimpleNamespace
+import agent
+
+def test_run_turn_returns_reply(monkeypatch):
+    msg = SimpleNamespace(tool_calls=None, content="Hello",
+                          model_dump=lambda **_: {"role": "assistant", "content": "Hello"})
+    response = SimpleNamespace(choices=[SimpleNamespace(message=msg)])
+    monkeypatch.setattr(agent.client.chat.completions, "create", lambda **_: response)
+    assert agent.run_turn("hi", agent.new_history()) == "Hello"
