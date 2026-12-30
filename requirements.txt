@@ -1,0 +1,7 @@
+openai
+python-dotenv
+edge-tts
+fastapi
+uvicorn
+python-multipart
+pytest
