@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>VoiceDesk</title>
+<h1>VoiceDesk</h1>
+<form id="form">
+  <input name="text" placeholder="Type a message" size="40">
+  <input name="audio" type="file" accept="audio/*">
+  <button>Send</button>
+</form>
+<div id="log"></div>
+<script>
+const add = t => { const p = document.createElement("p"); p.textContent = t; log.appendChild(p); };
+form.onsubmit = async e => {
+  e.preventDefault();
+  const data = new FormData(form);
+  if (!form.audio.files.length) data.delete("audio");
+  const r = await fetch("/talk", {method: "POST", body: data});
+  if (!r.ok) return add("Error " + r.status + ": check the terminal");
+  const d = await r.json();
+  add("You: " + d.heard);
+  add("Agent: " + d.reply);
+  if (d.audio) new Audio("data:audio/mpeg;base64," + d.audio).play();
+  form.reset();
+};
+</script>
