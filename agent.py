@@ -6,8 +6,6 @@ load_dotenv()
 client = OpenAI(api_key=os.environ["GROQ_API_KEY"],
                 base_url="https://api.groq.com/openai/v1")
 
-# 1. The real function, with demo data
-# ORDERS = {"1001": "out for delivery", "1002": "shipped"}
 
 # def get_order_status(order_id):
 #    return {"status": ORDERS.get(order_id, "order not found")}
