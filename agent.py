@@ -7,8 +7,6 @@ client = OpenAI(api_key=os.environ["GROQ_API_KEY"],
                 base_url="https://api.groq.com/openai/v1")
 
 
-# def get_order_status(order_id):
-#    return {"status": ORDERS.get(order_id, "order not found")}
 ORDERS = {"1001": {"status": "out for delivery", "phone_last4": "4321"},
           "1002": {"status": "shipped", "phone_last4": "9876"}}
 
